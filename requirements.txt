@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pymongo
+certifi
+python-multipart
+pillow
+numpy

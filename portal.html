@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rural Link Portal - Interactive Ecosystem</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body { background: #f6f2f3; color: #2b2b2b; }
+    .hidden { display: none !important; }
+
+    /* AUTH OVERLAY */
+    .auth-wrapper {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #360910, #5c1622);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-box {
+      background: #fff;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      border-top: 6px solid #f5b800;
+    }
+    .auth-tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 20px; }
+    .auth-tab {
+      flex: 1; padding: 10px; border: none; background: none; font-weight: bold;
+      cursor: pointer; color: #777; font-size: 1rem;
+    }
+    .auth-tab.active { color: #4a0e17; border-bottom: 3px solid #4a0e17; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 12px 0 4px; color: #4a0e17; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem;
+    }
+    .btn-maroon {
+      width: 100%; margin-top: 18px; padding: 12px; background: #4a0e17; color: #fff;
+      border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer;
+    }
+    .btn-maroon:hover { background: #6b1522; }
+    .btn-gold {
+      background: #f5b800; color: #2b1400; border: none; padding: 8px 16px;
+      border-radius: 6px; font-weight: bold; cursor: pointer;
+    }
+
+    /* PORTAL SHELL */
+    .portal-layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px; background: #4a0e17; color: #fff; padding: 24px 16px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .side-brand { font-family: Georgia, serif; font-size: 1.4rem; font-weight: bold; color: #f5b800; margin-bottom: 24px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 8px;
+      color: #f3e4e6; cursor: pointer; margin-bottom: 6px; font-size: 0.95rem; transition: 0.2s;
+    }
+    .nav-item:hover, .nav-item.active { background: #6e1825; color: #f5b800; font-weight: 600; }
+
+    .main-area { flex: 1; padding: 24px 32px; overflow-y: auto; }
+    .topbar {
+      background: #fff; padding: 16px 24px; border-radius: 10px; margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #fff; padding: 18px; border-radius: 10px; border-left: 5px solid #4a0e17;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .stat-card h4 { font-size: 0.85rem; color: #666; }
+    .stat-card p { font-family: Georgia, serif; font-size: 1.6rem; font-weight: bold; color: #4a0e17; margin-top: 4px; }
+
+    .panel { background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .panel h2 { font-family: Georgia, serif; color: #4a0e17; margin-bottom: 14px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+    .item-card {
+      border: 1px solid #e6d8da; border-radius: 8px; padding: 16px; background: #fdfafb;
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem;
+      font-weight: bold; background: #4a0e17; color: #f5b800; margin-top: 8px;
+    }
+    .badge-green { background: #1e5631; color: #fff; }
+    .preview-img {
+      width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px;
+      margin-top: 12px; border: 2px solid #4a0e17;
+    }
+    .scan-box {
+      margin-top: 14px; padding: 14px; background: #fdf6e7; border-left: 4px solid #f5b800;
+      border-radius: 6px;
+    }
+
+    /* FLOATING AI ASSISTANT */
+    .chat-fab {
+      position: fixed; bottom: 24px; right: 24px; background: #4a0e17; color: #f5b800;
+      border: 2px solid #f5b800; padding: 14px 20px; border-radius: 50px; font-weight: bold;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 200;
+    }
+    .chat-drawer {
+      position: fixed; bottom: 84px; right: 24px; width: 340px; background: #fff;
+      border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.25); overflow: hidden; z-index: 200;
+      border: 1px solid #4a0e17;
+    }
+    .chat-header { background: #4a0e17; color: #fff; padding: 12px 16px; font-weight: bold; display: flex; justify-content: space-between; }
+    .chat-body { height: 220px; padding: 12px; overflow-y: auto; font-size: 0.9rem; background: #faf6f6; }
+    .chat-input-row { display: flex; border-top: 1px solid #ddd; }
+    .chat-input-row input { border: none; border-radius: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN / SIGNUP SCREEN -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="font-family:Georgia,serif; color:#4a0e17;">Rural Link Portal</h2>
+        <a href="index.html" style="font-size:0.85rem; color:#4a0e17;">← Home</a>
+      </div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" onclick="switchAuth('login')">Login</button>
+        <button id="tabSignup" class="auth-tab" onclick="switchAuth('signup')">Sign Up</button>
+      </div>
+
+      <form id="loginForm" onsubmit="loginUser(event)">
+        <label>Email or Mobile</label>
+        <input type="text" id="loginEmail" placeholder="arvind@rurallink.in" required />
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" required />
+        <button type="submit" class="btn-maroon">Enter Portal</button>
+      </form>
+
+      <form id="signupForm" class="hidden" onsubmit="signupUser(event)">
+        <label>Full Name</label>
+        <input type="text" id="signName" placeholder="e.g., Arvind K" required />
+        <label>Email or Mobile</label>
+        <input type="text" id="signEmail" placeholder="arvind@rurallink.in" required />
+        <label>Select Role</label>
+        <select id="signRole">
+          <option value="Villager / Farmer">Villager / Farmer</option>
+          <option value="Job Seeker">Rural Job Seeker</option>
+          <option value="Authority / Coordinator">Higher Authority / Village Coordinator</option>
+          <option value="Buyer">Produce Buyer</option>
+        </select>
+        <label>Password</label>
+        <input type="password" id="signPass" placeholder="Create password" required />
+        <button type="submit" class="btn-maroon">Create Account</button>
+      </form>
+      <p id="authError" style="color:#c62828; margin-top:12px; font-size:0.9rem; text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PORTAL WORKSPACE -->
+  <div id="portalScreen" class="portal-layout hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="side-brand">🌱 Rural Link</div>
+        <div class="nav-item active" onclick="showSection('infraSec', this)">🚧 GramNirman (Infra Scan)</div>
+        <div class="nav-item" onclick="showSection('jobsSec', this)">💼 GramRozgar (Jobs AI)</div>
+        <div class="nav-item" onclick="showSection('marketSec', this)">🛒 GramBazaar (Market)</div>
+        <div class="nav-item" onclick="showSection('schemesSec', this)">🏛️ GramConnect (Schemes)</div>
+      </div>
+      <div>
+        <a href="index.html" class="nav-item" style="text-decoration:none;">🏠 Main Website</a>
+        <div class="nav-item" onclick="logoutUser()">🚪 Logout</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <div>
+          <h3 id="welcomeUser" style="color:#4a0e17;">Welcome</h3>
+          <small id="userRoleTag" style="color:#666;"></small>
+        </div>
+        <span class="badge badge-green">● MongoDB Atlas Connected</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><h4>Civic Complaints Filed</h4><p id="statComplaints">0</p></div>
+        <div class="stat-card"><h4>Active Market Listings</h4><p id="statProducts">0</p></div>
+        <div class="stat-card"><h4>Available Rural Jobs</h4><p>6</p></div>
+      </div>
+
+      <!-- 1. GRAMNIRMAN: INFRASTRUCTURE DAMAGE SCANNER -->
+      <section id="infraSec" class="panel">
+        <h2>🚧 GramNirman — AI Infrastructure Damage Scanner & Complaint Portal</h2>
+        <p style="color:#555; margin-bottom:16px;">Upload a photo of road damage, broken streetlights, or water leaks. AI scans the damage and files an official ticket to higher authorities.</p>
+
+        <div class="two-col">
+          <form onsubmit="submitInfraReport(event)">
+            <label>Upload Damage Photo (Camera / Gallery)</label>
+            <input type="file" id="infraPhoto" accept="image/*" onchange="previewInfraImage(event)" required />
+            <img id="infraPreview" class="preview-img hidden" alt="Preview" />
+
+            <label>Village / Street Landmark</label>
+            <input type="text" id="infraLocation" placeholder="e.g., Main Panchayat Road, Ward 4" required />
+
+            <label>Short Note (e.g., Street light not working / Deep pothole)</label>
+            <input type="text" id="infraDesc" placeholder="Describe what is damaged..." required />
+
+            <button type="submit" class="btn-maroon">🔍 Scan Damage & File to Authority</button>
+          </form>
+
+          <div>
+            <h3 style="color:#4a0e17; margin-bottom:10px;">Live Authority Complaint Tracker</h3>
+            <div id="scanResultBox" class="scan-box hidden"></div>
+            <div id="complaintList" style="max-height:360px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GRAMROZGAR: EMPLOYMENT & QUALIFICATION MATCHER -->
+      <section id="jobsSec" class="panel hidden">
+        <h2>💼 GramRozgar — Qualification-Based Rural Employment Matcher</h2>
+        <p style="color:#555; margin-bottom:16px;">Enter your education and skill to discover eligible government rural works, green energy jobs, and local openings.</p>
+
+        <form onsubmit="findMatchingJobs(event)" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; align-items:end;">
+          <div>
+            <label>Highest Qualification</label>
+            <select id="jobQual">
+              <option value="No Formal Degree">No Formal Degree</option>
+              <option value="10th Pass">10th Pass</option>
+              <option value="12th Pass" selected>12th Pass</option>
+              <option value="ITI / Diploma">ITI / Diploma</option>
+              <option value="Graduate">Graduate</option>
+            </select>
+          </div>
+          <div>
+            <label>Primary Skill / Interest</label>
+            <select id="jobSkill">
+              <option value="Computer / Data Entry">Computer / Data Entry</option>
+              <option value="Electrical / Solar">Electrical / Solar</option>
+              <option value="Mason / Construction">Mason / Construction</option>
+              <option value="Driving / Logistics">Driving / Logistics</option>
+              <option value="Tailoring / Handicraft">Tailoring / Handicraft</option>
+              <option value="Farming / Agri-Tech">Farming / Agri-Tech</option>
+            </select>
+          </div>
+          <div>
+            <label>Preferred Work Type</label>
+            <select id="jobType">
+              <option value="Any">Any Sector</option>
+              <option value="Govt / Panchayat">Govt / Panchayat</option>
+              <option value="Technical / Green Energy">Technical / Green Energy</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-maroon" style="margin-top:0;">Match Applicable Jobs</button>
+        </form>
+
+        <div id="jobResults" class="card-grid"></div>
+      </section>
+
+      <!-- 3. GRAMBAZAAR: MARKETPLACE -->
+      <section id="marketSec" class="panel hidden">
+        <h2>🛒 GramBazaar — Direct Farmer-to-Buyer Marketplace</h2>
+        <form onsubmit="postProduct(event)" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:16px;">
+          <input type="text" id="prodCrop" placeholder="Crop (e.g., Samba Paddy)" required />
+          <input type="text" id="prodQty" placeholder="Quantity (e.g., 400 kg)" required />
+          <input type="text" id="prodPrice" placeholder="Price (e.g., ₹28/kg)" required />
+          <input type="text" id="prodLoc" placeholder="Village / District" required />
+          <button type="submit" class="btn-maroon" style="margin-top:0;">+ List Produce</button>
+        </form>
+        <div id="marketList" class="card-grid"></div>
+      </section>
+
+      <!-- 4. GRAMCONNECT: SCHEMES -->
+      <section id="schemesSec" class="panel hidden">
+        <h2>🏛️ GramConnect — Rural & Agricultural Welfare Schemes</h2>
+        <div class="card-grid">
+          <div class="item-card"><h3>PM-KISAN Samman Nidhi</h3><p>₹6,000/year direct income support in 3 installments.</p><span class="badge">Income Support</span></div>
+          <div class="item-card"><h3>MGNREGA Rural Employment</h3><p>100 days of guaranteed wage employment for rural households.</p><span class="badge">Employment</span></div>
+          <div class="item-card"><h3>PM-KUSUM Solar Scheme</h3><p>Up to 60% subsidy on solar irrigation pumps for farmers.</p><span class="badge">Clean Energy</span></div>
+          <div class="item-card"><h3>DDU-GKY Skill & Placement</h3><p>Free skill training and guaranteed job placement for rural youth.</p><span class="badge">Youth Employment</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING AI ASSISTANT -->
+  <button class="chat-fab" onclick="toggleChat()">🤖 GramSahayak AI</button>
+  <div id="chatDrawer" class="chat-drawer hidden">
+    <div class="chat-header"><span>GramSahayak Rural AI</span><span style="cursor:pointer;" onclick="toggleChat()">✕</span></div>
+    <div id="chatBody" class="chat-body">
+      <p><strong>AI:</strong> Vanakkam / Namaste! Ask me about road complaints, jobs by qualification, crop prices, or schemes.</p>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') sendChat()" />
+      <button class="btn-gold" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+
+  <script src="portal.js"></script>
+</body>
+</html>
