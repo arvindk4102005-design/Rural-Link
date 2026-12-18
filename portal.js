@@ -1,3 +1,4 @@
+// Local testing URL first — we will switch this to https://rural-link-aw4m.onrender.com when pushing online!
 const API = "https://rural-link-aw4m.onrender.com";
 let activeUser = null;
 
@@ -27,7 +28,7 @@ async function signupUser(e) {
     if (!res.ok) return (document.getElementById("authError").innerText = data.detail);
     enterPortal(data);
   } catch {
-    document.getElementById("authError").innerText = "Start server.py first (uvicorn server:app --reload)";
+    document.getElementById("authError").innerText = "Start server.py first (python -m uvicorn server:app --reload)";
   }
 }
 
@@ -47,7 +48,7 @@ async function loginUser(e) {
     if (!res.ok) return (document.getElementById("authError").innerText = data.detail);
     enterPortal(data);
   } catch {
-    document.getElementById("authError").innerText = "Start server.py first (uvicorn server:app --reload)";
+    document.getElementById("authError").innerText = "Start server.py first (python -m uvicorn server:app --reload)";
   }
 }
 
@@ -68,7 +69,7 @@ function logoutUser() {
 }
 
 function showSection(secId, el) {
-  ["infraSec", "jobsSec", "marketSec", "schemesSec"].forEach(id => {
+  ["infraSec", "jobsSec", "krishiSec", "diseaseSec", "marketSec", "schemesSec"].forEach(id => {
     document.getElementById(id).classList.add("hidden");
   });
   document.getElementById(secId).classList.remove("hidden");
@@ -76,15 +77,15 @@ function showSection(secId, el) {
   if (el) el.classList.add("active");
 }
 
-// --- 1. GRAMNIRMAN (INFRASTRUCTURE DAMAGE SCANNER) ---
-function previewInfraImage(e) {
+function previewImage(e, imgId) {
   const file = e.target.files[0];
   if (!file) return;
-  const img = document.getElementById("infraPreview");
+  const img = document.getElementById(imgId);
   img.src = URL.createObjectURL(file);
   img.classList.remove("hidden");
 }
 
+// --- 1. GRAMNIRMAN (INFRASTRUCTURE DAMAGE SCANNER) ---
 async function submitInfraReport(e) {
   e.preventDefault();
   const fileInput = document.getElementById("infraPhoto");
@@ -184,7 +185,70 @@ async function applyForJob(title) {
   alert(data.message);
 }
 
-// --- 3. GRAMBAZAAR (MARKETPLACE) ---
+// --- 3. KRISHIPREDICT (CROP & PRICE ML) ---
+async function predictCrop(e) {
+  e.preventDefault();
+  const payload = {
+    nitrogen: parseFloat(document.getElementById("soilN").value),
+    phosphorus: parseFloat(document.getElementById("soilP").value),
+    potassium: parseFloat(document.getElementById("soilK").value),
+    temperature: parseFloat(document.getElementById("soilTemp").value),
+    humidity: parseFloat(document.getElementById("soilHum").value),
+    ph: parseFloat(document.getElementById("soilPh").value),
+    rainfall: parseFloat(document.getElementById("soilRain").value)
+  };
+  const res = await fetch(`${API}/api/ml/recommend-crop`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  const box = document.getElementById("cropResultBox");
+  box.innerHTML = `<strong>✅ Recommended Optimal Crop:</strong> ${data.recommended_crop}`;
+  box.classList.remove("hidden");
+}
+
+async function predictPrice(e) {
+  e.preventDefault();
+  const payload = {
+    crop_code: parseInt(document.getElementById("priceCropCode").value),
+    month: parseInt(document.getElementById("priceMonth").value),
+    rainfall: parseFloat(document.getElementById("priceRain").value),
+    demand: parseInt(document.getElementById("priceDemand").value)
+  };
+  const res = await fetch(`${API}/api/ml/predict-price`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  const box = document.getElementById("priceResultBox");
+  box.innerHTML = `<strong>📈 Forecasted Mandi Price:</strong> ₹${data.predicted_price_per_quintal} / quintal (<b>₹${data.predicted_price_per_kg} / kg</b>)`;
+  box.classList.remove("hidden");
+}
+
+// --- 4. CROPGUARD (LEAF DISEASE SCANNER) ---
+async function scanLeafDisease(e) {
+  e.preventDefault();
+  const fileInput = document.getElementById("leafPhoto");
+  if (!fileInput.files[0]) return;
+
+  const box = document.getElementById("diseaseResultBox");
+  box.innerHTML = "⏳ Scanning leaf tissue and chlorophyll ratios...";
+  box.classList.remove("hidden");
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  const res = await fetch(`${API}/api/dl/detect-disease`, { method: "POST", body: formData });
+  const data = await res.json();
+  box.innerHTML = `
+    <strong>🔬 Diagnosis:</strong> ${data.disease} (${data.confidence}% confidence)<br/><br/>
+    <strong>💊 Recommended Remedy:</strong> ${data.remedy}
+  `;
+}
+
+// --- 5. GRAMBAZAAR (MARKETPLACE) ---
 async function loadProducts() {
   const res = await fetch(`${API}/api/products`);
   const items = await res.json();
@@ -217,7 +281,27 @@ async function postProduct(e) {
   loadProducts();
 }
 
-// --- 4. FLOATING AI ASSISTANT ---
+// --- 6. GRAMCONNECT (SMART SCHEME ML) ---
+async function matchSchemeML(e) {
+  e.preventDefault();
+  const payload = {
+    land_acres: parseFloat(document.getElementById("schLand").value),
+    income_lakhs: parseFloat(document.getElementById("schIncome").value),
+    crop_loss_risk: parseInt(document.getElementById("schRisk").value),
+    needs_loan: parseInt(document.getElementById("schLoan").value)
+  };
+  const res = await fetch(`${API}/api/ml/recommend-scheme`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  const box = document.getElementById("schemeResultBox");
+  box.innerHTML = `<strong>🎯 Best ML Scheme Match:</strong> ${data.recommended_scheme}`;
+  box.classList.remove("hidden");
+}
+
+// --- 7. FLOATING AI ASSISTANT ---
 function toggleChat() {
   document.getElementById("chatDrawer").classList.toggle("hidden");
 }
@@ -230,11 +314,17 @@ function sendChat() {
   body.innerHTML += `<p style="margin-top:8px;"><strong>You:</strong> ${msg}</p>`;
 
   const q = msg.toLowerCase();
-  let reply = "You can report road/streetlight damage in GramNirman, match jobs by qualification in GramRozgar, or sell produce directly in GramBazaar.";
+  let reply = "You can report road/streetlight damage in GramNirman, match jobs in GramRozgar, predict crops/prices in KrishiPredict, scan leaves in CropGuard, or match schemes in GramConnect.";
   if (q.includes("road") || q.includes("light") || q.includes("damage")) {
     reply = "Open <b>GramNirman</b> in the left sidebar, upload a photo of the broken road or streetlight, and AI will automatically assign a ticket to the Rural Authority.";
   } else if (q.includes("job") || q.includes("work") || q.includes("10th") || q.includes("12th")) {
-    reply = "Open <b>GramRozgar</b>, select your qualification (10th, 12th, ITI, Graduate) and skill, and click Match Applicable Jobs to apply in one click.";
+    reply = "Open <b>GramRozgar</b>, select your qualification and skill, and click Match Applicable Jobs to apply in one click.";
+  } else if (q.includes("crop") || q.includes("price") || q.includes("soil")) {
+    reply = "Open <b>KrishiPredict</b> to enter NPK/soil readings for crop recommendations or forecast upcoming mandi prices.";
+  } else if (q.includes("leaf") || q.includes("disease") || q.includes("blight")) {
+    reply = "Open <b>CropGuard</b>, upload a leaf photo, and the vision scanner will identify diseases and suggest remedies.";
+  } else if (q.includes("scheme") || q.includes("loan") || q.includes("kisan")) {
+    reply = "Open <b>GramConnect</b>, enter your land size and income, and our ML matcher will find your best government scheme.";
   }
   body.innerHTML += `<p style="margin-top:6px; color:#4a0e17;"><strong>AI:</strong> ${reply}</p>`;
   body.scrollTop = body.scrollHeight;

@@ -5,3 +5,4 @@ certifi
 python-multipart
 pillow
 numpy
+scikit-learn

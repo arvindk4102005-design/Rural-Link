@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rural Link Portal - Interactive Ecosystem</title>
+  <title>Rural Link Portal - Complete AI & ML Ecosystem</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
     body { background: #f6f2f3; color: #2b2b2b; }
@@ -50,13 +50,13 @@
     /* PORTAL SHELL */
     .portal-layout { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 260px; background: #4a0e17; color: #fff; padding: 24px 16px;
+      width: 270px; background: #4a0e17; color: #fff; padding: 24px 16px;
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .side-brand { font-family: Georgia, serif; font-size: 1.4rem; font-weight: bold; color: #f5b800; margin-bottom: 24px; }
     .nav-item {
-      display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 8px;
-      color: #f3e4e6; cursor: pointer; margin-bottom: 6px; font-size: 0.95rem; transition: 0.2s;
+      display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 8px;
+      color: #f3e4e6; cursor: pointer; margin-bottom: 6px; font-size: 0.93rem; transition: 0.2s;
     }
     .nav-item:hover, .nav-item.active { background: #6e1825; color: #f5b800; font-weight: 600; }
 
@@ -164,8 +164,10 @@
         <div class="side-brand">🌱 Rural Link</div>
         <div class="nav-item active" onclick="showSection('infraSec', this)">🚧 GramNirman (Infra Scan)</div>
         <div class="nav-item" onclick="showSection('jobsSec', this)">💼 GramRozgar (Jobs AI)</div>
+        <div class="nav-item" onclick="showSection('krishiSec', this)">🌾 KrishiPredict (Crop &amp; Price)</div>
+        <div class="nav-item" onclick="showSection('diseaseSec', this)">🍃 CropGuard (Disease Scan)</div>
         <div class="nav-item" onclick="showSection('marketSec', this)">🛒 GramBazaar (Market)</div>
-        <div class="nav-item" onclick="showSection('schemesSec', this)">🏛️ GramConnect (Schemes)</div>
+        <div class="nav-item" onclick="showSection('schemesSec', this)">🏛️ GramConnect (Schemes ML)</div>
       </div>
       <div>
         <a href="index.html" class="nav-item" style="text-decoration:none;">🏠 Main Website</a>
@@ -179,24 +181,24 @@
           <h3 id="welcomeUser" style="color:#4a0e17;">Welcome</h3>
           <small id="userRoleTag" style="color:#666;"></small>
         </div>
-        <span class="badge badge-green">● MongoDB Atlas Connected</span>
+        <span class="badge badge-green">● All 7 AI &amp; Cloud Modules Active</span>
       </div>
 
       <div class="stats-row">
         <div class="stat-card"><h4>Civic Complaints Filed</h4><p id="statComplaints">0</p></div>
         <div class="stat-card"><h4>Active Market Listings</h4><p id="statProducts">0</p></div>
-        <div class="stat-card"><h4>Available Rural Jobs</h4><p>6</p></div>
+        <div class="stat-card"><h4>AI &amp; ML Engines Online</h4><p>5 Models</p></div>
       </div>
 
       <!-- 1. GRAMNIRMAN: INFRASTRUCTURE DAMAGE SCANNER -->
       <section id="infraSec" class="panel">
-        <h2>🚧 GramNirman — AI Infrastructure Damage Scanner & Complaint Portal</h2>
+        <h2>🚧 GramNirman — AI Infrastructure Damage Scanner &amp; Complaint Portal</h2>
         <p style="color:#555; margin-bottom:16px;">Upload a photo of road damage, broken streetlights, or water leaks. AI scans the damage and files an official ticket to higher authorities.</p>
 
         <div class="two-col">
           <form onsubmit="submitInfraReport(event)">
             <label>Upload Damage Photo (Camera / Gallery)</label>
-            <input type="file" id="infraPhoto" accept="image/*" onchange="previewInfraImage(event)" required />
+            <input type="file" id="infraPhoto" accept="image/*" onchange="previewImage(event, 'infraPreview')" required />
             <img id="infraPreview" class="preview-img hidden" alt="Preview" />
 
             <label>Village / Street Landmark</label>
@@ -205,7 +207,7 @@
             <label>Short Note (e.g., Street light not working / Deep pothole)</label>
             <input type="text" id="infraDesc" placeholder="Describe what is damaged..." required />
 
-            <button type="submit" class="btn-maroon">🔍 Scan Damage & File to Authority</button>
+            <button type="submit" class="btn-maroon">🔍 Scan Damage &amp; File to Authority</button>
           </form>
 
           <div>
@@ -257,7 +259,81 @@
         <div id="jobResults" class="card-grid"></div>
       </section>
 
-      <!-- 3. GRAMBAZAAR: MARKETPLACE -->
+      <!-- 3. KRISHIPREDICT: CROP RECOMMENDATION & PRICE FORECASTING -->
+      <section id="krishiSec" class="panel hidden">
+        <h2>🌾 KrishiPredict — Soil Crop Recommendation &amp; Mandi Price ML</h2>
+        <p style="color:#555; margin-bottom:16px;">Powered by Random Forest Machine Learning to recommend optimal crops and forecast mandi prices.</p>
+
+        <div class="two-col">
+          <div class="item-card">
+            <h3 style="color:#4a0e17;">1. Soil-Based Crop Recommendation</h3>
+            <form onsubmit="predictCrop(event)">
+              <label>Nitrogen (N) / Phosphorus (P) / Potassium (K)</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                <input type="number" id="soilN" value="90" placeholder="N" required />
+                <input type="number" id="soilP" value="42" placeholder="P" required />
+                <input type="number" id="soilK" value="43" placeholder="K" required />
+              </div>
+              <label>Temperature (°C) &amp; Humidity (%)</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <input type="number" step="0.1" id="soilTemp" value="22" placeholder="Temp °C" required />
+                <input type="number" step="0.1" id="soilHum" value="80" placeholder="Humidity %" required />
+              </div>
+              <label>Soil pH &amp; Rainfall (mm)</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <input type="number" step="0.1" id="soilPh" value="6.5" placeholder="pH" required />
+                <input type="number" step="0.1" id="soilRain" value="200" placeholder="Rainfall mm" required />
+              </div>
+              <button type="submit" class="btn-maroon">Recommend Best Crop</button>
+            </form>
+            <div id="cropResultBox" class="scan-box hidden"></div>
+          </div>
+
+          <div class="item-card">
+            <h3 style="color:#4a0e17;">2. Future Mandi Price Forecaster</h3>
+            <form onsubmit="predictPrice(event)">
+              <label>Select Crop</label>
+              <select id="priceCropCode">
+                <option value="0">Rice (Paddy)</option>
+                <option value="1">Tomato</option>
+                <option value="2">Maize</option>
+                <option value="3">Cotton</option>
+                <option value="4">Onion</option>
+              </select>
+              <label>Target Harvest Month (1 - 12)</label>
+              <input type="number" min="1" max="12" id="priceMonth" value="8" required />
+              <label>Expected Rainfall (mm)</label>
+              <input type="number" id="priceRain" value="160" required />
+              <label>Market Demand Level (1 = Low, 10 = High)</label>
+              <input type="number" min="1" max="10" id="priceDemand" value="8" required />
+              <button type="submit" class="btn-maroon">Forecast Mandi Price</button>
+            </form>
+            <div id="priceResultBox" class="scan-box hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CROPGUARD: LEAF DISEASE SCANNER -->
+      <section id="diseaseSec" class="panel hidden">
+        <h2>🍃 CropGuard — Leaf Disease Vision Scanner</h2>
+        <p style="color:#555; margin-bottom:16px;">Upload a close-up photo of a crop leaf to detect fungal blight, leaf rust, or nutrient stress with instant treatment advice.</p>
+
+        <div class="two-col">
+          <form onsubmit="scanLeafDisease(event)">
+            <label>Upload Crop Leaf Photo (JPG / PNG)</label>
+            <input type="file" id="leafPhoto" accept="image/*" onchange="previewImage(event, 'leafPreview')" required />
+            <img id="leafPreview" class="preview-img hidden" alt="Leaf Preview" />
+            <button type="submit" class="btn-maroon">🔬 Analyze Leaf Health</button>
+          </form>
+
+          <div>
+            <h3 style="color:#4a0e17; margin-bottom:10px;">Diagnostic Report</h3>
+            <div id="diseaseResultBox" class="scan-box hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. GRAMBAZAAR: MARKETPLACE -->
       <section id="marketSec" class="panel hidden">
         <h2>🛒 GramBazaar — Direct Farmer-to-Buyer Marketplace</h2>
         <form onsubmit="postProduct(event)" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:16px;">
@@ -270,14 +346,43 @@
         <div id="marketList" class="card-grid"></div>
       </section>
 
-      <!-- 4. GRAMCONNECT: SCHEMES -->
+      <!-- 6. GRAMCONNECT: SCHEMES + ML MATCHER -->
       <section id="schemesSec" class="panel hidden">
-        <h2>🏛️ GramConnect — Rural & Agricultural Welfare Schemes</h2>
+        <h2>🏛️ GramConnect — Smart Government Scheme Matcher (ML)</h2>
+        <p style="color:#555; margin-bottom:14px;">Enter your farm profile to get an AI-matched welfare scheme recommendation:</p>
+
+        <form onsubmit="matchSchemeML(event)" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:16px;">
+          <div>
+            <label>Land Holding (Acres)</label>
+            <input type="number" step="0.1" id="schLand" value="2.0" required />
+          </div>
+          <div>
+            <label>Annual Income (Lakhs)</label>
+            <input type="number" step="0.1" id="schIncome" value="1.2" required />
+          </div>
+          <div>
+            <label>Weather / Crop Loss Risk</label>
+            <select id="schRisk">
+              <option value="0">Low / Normal</option>
+              <option value="1">High Weather Risk</option>
+            </select>
+          </div>
+          <div>
+            <label>Need Crop Credit Loan?</label>
+            <select id="schLoan">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-maroon" style="margin-top:0;">Match Scheme</button>
+        </form>
+        <div id="schemeResultBox" class="scan-box hidden" style="margin-bottom:20px;"></div>
+
         <div class="card-grid">
           <div class="item-card"><h3>PM-KISAN Samman Nidhi</h3><p>₹6,000/year direct income support in 3 installments.</p><span class="badge">Income Support</span></div>
-          <div class="item-card"><h3>MGNREGA Rural Employment</h3><p>100 days of guaranteed wage employment for rural households.</p><span class="badge">Employment</span></div>
+          <div class="item-card"><h3>Pradhan Mantri Fasal Bima</h3><p>Comprehensive crop insurance against flood, drought &amp; pests.</p><span class="badge">Crop Insurance</span></div>
+          <div class="item-card"><h3>Kisan Credit Card (KCC)</h3><p>Low-interest short-term agricultural credit at 4% effective rate.</p><span class="badge">Farm Credit</span></div>
           <div class="item-card"><h3>PM-KUSUM Solar Scheme</h3><p>Up to 60% subsidy on solar irrigation pumps for farmers.</p><span class="badge">Clean Energy</span></div>
-          <div class="item-card"><h3>DDU-GKY Skill & Placement</h3><p>Free skill training and guaranteed job placement for rural youth.</p><span class="badge">Youth Employment</span></div>
         </div>
       </section>
     </main>
@@ -288,7 +393,7 @@
   <div id="chatDrawer" class="chat-drawer hidden">
     <div class="chat-header"><span>GramSahayak Rural AI</span><span style="cursor:pointer;" onclick="toggleChat()">✕</span></div>
     <div id="chatBody" class="chat-body">
-      <p><strong>AI:</strong> Vanakkam / Namaste! Ask me about road complaints, jobs by qualification, crop prices, or schemes.</p>
+      <p><strong>AI:</strong> Vanakkam / Namaste! Ask me about road complaints, jobs by qualification, crop prices, leaf disease, or schemes.</p>
     </div>
     <div class="chat-input-row">
       <input type="text" id="chatInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') sendChat()" />
